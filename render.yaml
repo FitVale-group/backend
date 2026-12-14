@@ -1,0 +1,17 @@
+# Blueprint do Render (opcional): "New > Blueprint" e escolha este repositório.
+# Também dá para criar o serviço manualmente (veja o README).
+services:
+  - type: web
+    name: fitvale-api
+    runtime: docker
+    plan: free
+    healthCheckPath: /api/health
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: APP_SECRET          # gerado automaticamente pelo Render
+        generateValue: true
+      - key: DATABASE_URL        # você cola no painel (mysql://usuario:senha@host:4000/banco)
+        sync: false
+      - key: DB_SSL              # bancos em nuvem exigem conexão criptografada
+        value: "true"

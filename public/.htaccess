@@ -1,0 +1,12 @@
+# Qualquer URL que não seja um arquivo real (ex.: /img/perfilVitor.png) vai para o index.php
+RewriteEngine On
+RewriteCond %{HTTP:Authorization} ^(.*)
+RewriteRule .* - [e=HTTP_AUTHORIZATION:%1]
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^ index.php [QSA,L]
+
+# Bloqueia arquivos ocultos
+<FilesMatch "^\.">
+  Require all denied
+</FilesMatch>

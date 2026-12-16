@@ -35,6 +35,24 @@ final class PagamentoService
         };
     }
 
+    /** Código curto do aluno, usado na recepção para localizar a conta (ex.: FV0001). */
+    public static function codigo(int $alunoId): string
+    {
+        return 'FV' . str_pad((string) $alunoId, 4, '0', STR_PAD_LEFT);
+    }
+
+    /** Extrai o id de um código "FV0001" (ou número puro). */
+    public static function idDoCodigo(string $codigo): ?int
+    {
+        return preg_match('/^(?:FV)?0*(\d+)$/i', trim($codigo), $m) ? (int) $m[1] : null;
+    }
+
+    /** Data em que a mensalidade seguinte vence (30 dias após o último pagamento). */
+    public static function proximoVencimento(?string $pagamentoData): ?string
+    {
+        return $pagamentoData ? (new DateTimeImmutable($pagamentoData))->modify('+30 days')->format('Y-m-d') : null;
+    }
+
     public static function diasDesde(string $pagamentoData, ?DateTimeImmutable $hoje = null): int
     {
         $hoje ??= new DateTimeImmutable('today');

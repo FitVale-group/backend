@@ -19,7 +19,7 @@ final class ExercicioRepository
     /** @return list<array<string,mixed>> */
     public function listar(): array
     {
-        $stmt = $this->db->prepare('SELECT codExercicio, nome, grupoMuscular, imagem FROM exercicios ORDER BY grupoMuscular, nome');
+        $stmt = $this->db->prepare('SELECT codExercicio, nome, grupoMuscular, equipamento, unidade, imagem, descricao FROM exercicios ORDER BY grupoMuscular, nome');
         $stmt->execute();
         return $stmt->fetchAll();
     }

@@ -17,7 +17,10 @@ final class UsuarioPresenter
             'tipo' => $row['tipoUsuario'],
             'dataNasc' => $row['dataNasc'] ?? null,
             'imagem' => Url::profileImage($row['imagem'] ?? null),
-            'statusPagamento' => $row['statusPagamento'] ?? null,
+            'telefone' => $row['telefone'] ?? null,
+            'endereco' => $row['endereco'] ?? null,
+            'statusPagamento' => $row['tipoUsuario'] === 'aluno' ? ($row['statusPagamento'] ?? null) : null,
+            'codigo' => $row['tipoUsuario'] === 'aluno' ? PagamentoService::codigo((int) $row['codAluno']) : null,
         ];
     }
 }

@@ -8,11 +8,12 @@ use FitVale\Core\HttpException;
 use FitVale\Core\Request;
 use FitVale\Core\Response;
 use FitVale\Repositories\AlunoRepository;
+use FitVale\Repositories\PagamentoRepository;
 use FitVale\Services\PagamentoService;
 
 final class PagamentoController
 {
-    /** GET /api/pagamentos/status — situação da mensalidade do usuário logado */
+    /** GET /api/pagamentos/status — mensalidade, código e histórico do aluno logado */
     public function status(Request $request, array $params): Response
     {
         $alunos = new AlunoRepository();
@@ -26,8 +27,15 @@ final class PagamentoController
 
         return Response::ok([
             'status' => $aluno['statusPagamento'],
+            'codigo' => PagamentoService::codigo((int) $aluno['codAluno']),
             'pagamentoData' => $data,
+            'proximoVencimento' => PagamentoService::proximoVencimento($data),
             'diasDesdePagamento' => $data !== null ? PagamentoService::diasDesde($data) : null,
+            'historico' => array_map(static fn (array $p): array => [
+                'id' => (int) $p['id'],
+                'referencia' => $p['referencia'],
+                'dataPagamento' => $p['dataPagamento'],
+            ], (new PagamentoRepository())->historico((int) $aluno['codAluno'])),
         ]);
     }
 }

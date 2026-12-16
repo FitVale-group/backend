@@ -29,10 +29,8 @@ final class Auth
 
         $request->user = ['id' => (int) $claims['sub'], 'tipo' => (string) $claims['tipo']];
 
-        if ($access !== 'any' && $request->user['tipo'] !== $access) {
-            throw HttpException::forbidden(
-                $access === 'instrutor' ? 'Apenas instrutores podem fazer isso.' : 'Apenas alunos podem fazer isso.'
-            );
+        if ($access !== 'any' && !in_array($request->user['tipo'], explode(',', $access), true)) {
+            throw HttpException::forbidden('Você não tem permissão para fazer isso.');
         }
     }
 }

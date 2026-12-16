@@ -8,8 +8,8 @@ namespace FitVale\Core;
  * Roteador mínimo. Níveis de acesso por rota:
  *  - public:    sem login
  *  - any:       qualquer usuário logado (padrão)
- *  - aluno:     só alunos
- *  - instrutor: só instrutores
+ *  - aluno / instrutor / admin: só esse tipo de usuário
+ *  - lista separada por vírgula (ex.: "instrutor,admin"): qualquer um dos tipos
  */
 final class Router
 {
@@ -31,6 +31,16 @@ final class Router
     public function post(string $pattern, array $handler, string $access = 'any'): void
     {
         $this->add('POST', $pattern, $handler, $access);
+    }
+
+    public function put(string $pattern, array $handler, string $access = 'any'): void
+    {
+        $this->add('PUT', $pattern, $handler, $access);
+    }
+
+    public function delete(string $pattern, array $handler, string $access = 'any'): void
+    {
+        $this->add('DELETE', $pattern, $handler, $access);
     }
 
     public function dispatch(Request $request): void

@@ -59,15 +59,59 @@ Plano grátis:
 
 ## Logins de exemplo (senha `1234`)
 
-`vg` e `af` (alunos), `kr` e `ml` (instrutores), `gp` e `ak` (alunos com mensalidade vencida: login bloqueado).
+| Login | Tipo | Observação |
+|---|---|---|
+| `vg`, `af` | aluno | `af` tem um pedido de treino aberto (para testar o instrutor) |
+| `kr`, `ml` | instrutor | |
+| `admin` | administração | confirma pagamentos, responde o chat "FitVale", vê feedbacks |
+| `gp`, `ak` | aluno | mensalidade vencida: o login é bloqueado até o admin confirmar o pagamento |
+
 Hash de senha nova: `php scripts/hash-password.php minhasenha`.
+
+> **Atualizou do projeto antigo?** O esquema do banco mudou (novas tabelas e colunas). Rode o `database/fitvale.sql` de novo no banco da nuvem. Ele começa com `DROP TABLE`, então apaga os dados de teste que existirem.
+
+## Fotos dos exercícios
+
+O app mostra a foto do exercício quando ela existe e, senão, um ícone colorido do grupo muscular. Para colocar uma foto:
+1. Coloque o arquivo em `public/img/exercicios/` (ex.: `agachamento.png`).
+2. No banco: `UPDATE exercicios SET imagem = 'img/exercicios/agachamento.png' WHERE codExercicio = 9;`
+
+## Principais rotas
+
+| Quem | Rota | O que faz |
+|---|---|---|
+| todos | `POST /api/auth/login` | login (devolve o token) |
+| todos | `GET/POST /api/me`, `POST /api/me/senha`, `POST /api/me/foto` | perfil, senha e foto |
+| todos | `GET /api/modelos`, `GET /api/modelos/{id}` | treinos pré-montados |
+| todos | `GET /api/feedbacks/publicos` | comentários autorizados (nomes fictícios) para a tela inicial |
+| todos | `GET /api/chat/conversas`, `GET/POST /api/chat/conversas/{id}/mensagens` | chat (guardado no servidor) |
+| aluno, instrutor | `GET/POST /api/treinos`, `GET/POST(PUT)/DELETE /api/treinos/{id}` | criar, ver, editar e excluir treinos |
+| aluno, instrutor | `POST /api/modelos/{id}/adotar` | copia um treino pronto para a conta |
+| aluno | `POST /api/fichas-tecnicas`, `GET /api/fichas-tecnicas/minha` | pedir treino e acompanhar |
+| aluno | `GET /api/pagamentos/status`, `POST /api/feedback` | mensalidade e avaliação |
+| instrutor | `GET /api/fichas-tecnicas`, `POST /api/fichas-tecnicas/{id}/assumir` | pedidos de treino |
+| instrutor | `GET /api/alunos`, `GET /api/alunos/{id}/treinos` | alunos e seus treinos |
+| admin | `GET /api/admin/resumo`, `GET /api/admin/alunos` | painel e lista de mensalidades |
+| admin | `POST /api/admin/pagamentos` | dá o "ok" na mensalidade (por `alunoId` ou `codigo`, ex.: FV0001) |
+| admin | `GET /api/admin/feedbacks`, `POST /api/admin/feedbacks/{id}/visibilidade` | moderação |
+| admin | `POST /api/admin/avisos` | aviso geral para todos |
 
 ## Regras principais
 
 - O login devolve um token JWT; o app envia `Authorization: Bearer ...` e o servidor descobre o usuário pelo token.
-- Pagamento: até 30 dias = pago, 31 a 60 = pendente, mais de 60 = vencido (aluno vencido não entra). Instrutores nunca são bloqueados.
+- **Mensalidade:** o pagamento é feito na academia (o app não mexe com dinheiro). O administrador acha o aluno (nome ou código `FV0001`) e confirma. Isso grava o pagamento e a data. Até 30 dias = pago, 31 a 60 = pendente, mais de 60 = vencido (aluno vencido não consegue entrar). Instrutores e admin nunca são bloqueados.
+- **Pedido de treino:** o aluno responde a ficha (pode preferir um instrutor) -> `aberta`. Um instrutor assume -> `em_atendimento` (o chat com o aluno abre sozinho). Ao emitir um treino para o aluno -> `atendida`.
+- **Edição de treinos:** qualquer instrutor edita qualquer treino. O aluno edita e exclui os treinos que montou; nos treinos de instrutor ele só muda o nome.
+- **Chat:** aluno x instrutor e instrutor x instrutor. Cada usuário também tem o canal "FitVale" com a administração (reclamações, dúvidas e avisos gerais).
+- **Feedback:** o aluno marca se autoriza mostrar o comentário. Na tela inicial ele aparece com nome fictício e o admin pode esconder.
 - Respostas: `{success:true,data:...}` ou `{success:false,message,errors?}`.
 
 ## Teste
 
-`tests/setup_sqlite.php` cria um banco de teste descartável e `tests/smoke.php` roda 42 verificações contra o servidor local.
+`tests/setup_sqlite.php` cria um banco de teste descartável e `tests/smoke.php` roda 99 verificações contra o servidor local:
+
+```
+php tests/setup_sqlite.php /tmp/teste.sqlite
+DB_DRIVER=sqlite DB_SQLITE_PATH=/tmp/teste.sqlite APP_ENV=local APP_SECRET=teste-teste-teste-123 php -S 127.0.0.1:8099 -t public &
+php tests/smoke.php http://127.0.0.1:8099
+```

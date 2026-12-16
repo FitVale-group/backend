@@ -8,9 +8,15 @@ use FitVale\Core\HttpException;
 use FitVale\Core\Request;
 use FitVale\Core\Response;
 use FitVale\Core\Validator;
+use FitVale\Repositories\AlunoRepository;
+use FitVale\Repositories\ChatRepository;
 use FitVale\Repositories\FichaRepository;
 use FitVale\Services\Url;
 
+/**
+ * Pedido de treino: o aluno responde a ficha técnica (status "aberta"), um instrutor assume
+ * ("em_atendimento", abrindo o chat com o aluno) e, ao emitir o treino, o pedido fica "atendida".
+ */
 final class FichaTecnicaController
 {
     private FichaRepository $fichas;
@@ -29,10 +35,16 @@ final class FichaTecnicaController
             'nome' => $f['nome'],
             'imagem' => Url::profileImage($f['imagem']),
             'dataEmissao' => $f['dataEmissao'],
+            'objetivos' => $f['objetivos'],
+            'status' => $f['status'],
+            'instrutorId' => $f['instrutorId'] !== null ? (int) $f['instrutorId'] : null,
+            'instrutorNome' => $f['instrutorNome'],
+            'preferidoId' => $f['preferidoId'] !== null ? (int) $f['preferidoId'] : null,
+            'preferidoNome' => $f['preferidoNome'],
         ], $this->fichas->listarSolicitacoes()));
     }
 
-    /** GET /api/fichas-tecnicas/aluno/{alunoId} — ficha de um aluno (instrutor) */
+    /** GET /api/fichas-tecnicas/aluno/{alunoId} — ficha mais recente de um aluno (instrutor) */
     public function showByAluno(Request $request, array $params): Response
     {
         $ficha = $this->fichas->ultimaDoAluno((int) $params['alunoId']);
@@ -42,14 +54,14 @@ final class FichaTecnicaController
         return Response::ok(self::present($ficha));
     }
 
-    /** GET /api/fichas-tecnicas/minha — última ficha do aluno logado (ou null) */
+    /** GET /api/fichas-tecnicas/minha — último pedido do aluno logado (ou null) */
     public function minha(Request $request, array $params): Response
     {
         $ficha = $this->fichas->ultimaDoAluno($request->user['id']);
         return Response::ok($ficha !== null ? self::present($ficha) : null);
     }
 
-    /** POST /api/fichas-tecnicas — aluno envia a ficha */
+    /** POST /api/fichas-tecnicas — aluno envia a ficha (opcional: preferidoId = instrutor de preferência) */
     public function store(Request $request, array $params): Response
     {
         $v = new Validator();
@@ -65,10 +77,50 @@ final class FichaTecnicaController
             'nivelCondicionamento' => $v->string($request->input('nivelCondicionamento'), 'nivelCondicionamento', 'Nível de condicionamento', 250, false),
             'comentarios' => $v->string($request->input('comentarios'), 'comentarios', 'Comentários', 250, false),
         ];
+
+        $preferidoId = null;
+        $pref = $request->input('preferidoId');
+        if ($pref !== null && $pref !== '' && (int) $pref > 0) {
+            $instrutor = (new AlunoRepository())->buscarPorId((int) $pref);
+            if ($instrutor === null || $instrutor['tipoUsuario'] !== 'instrutor') {
+                $v->fail('preferidoId', 'Instrutor não encontrado.');
+            } else {
+                $preferidoId = (int) $pref;
+            }
+        }
         $v->throwIfFailed();
 
-        $id = $this->fichas->criar($request->user['id'], $dados);
+        $id = $this->fichas->criar($request->user['id'], $dados, $preferidoId);
         return Response::ok(['id' => $id], 201);
+    }
+
+    /** POST /api/fichas-tecnicas/{id}/assumir — instrutor assume o pedido e abre o chat com o aluno */
+    public function assumir(Request $request, array $params): Response
+    {
+        $ficha = $this->fichas->buscar((int) $params['id']);
+        if ($ficha === null) {
+            throw HttpException::notFound('Pedido não encontrado.');
+        }
+        $instrutorId = $request->user['id'];
+
+        if ($ficha['status'] === 'aberta') {
+            if (!$this->fichas->assumir((int) $ficha['codFicha'], $instrutorId)) {
+                throw new HttpException(409, 'Outro instrutor acabou de assumir este pedido.');
+            }
+            $chat = new ChatRepository();
+            $alunoId = (int) $ficha['alunoId'];
+            $canal = $chat->garantir('chat_' . min($instrutorId, $alunoId) . '_' . max($instrutorId, $alunoId), 'direto', $instrutorId, $alunoId);
+            $eu = (new AlunoRepository())->buscarPorId($instrutorId);
+            $chat->enviar(
+                (int) $canal['idCanalChat'],
+                $instrutorId,
+                'Olá! Sou ' . $eu['nome'] . ' e vou montar o seu treino. Se tiver qualquer dúvida, é só falar por aqui.'
+            );
+        } elseif ((int) $ficha['instrutorId'] !== $instrutorId) {
+            throw new HttpException(409, 'Este pedido já está com outro instrutor. Você ainda pode editar os treinos do aluno.');
+        }
+
+        return Response::ok(self::present($this->fichas->buscar((int) $ficha['codFicha'])));
     }
 
     /** @param array<string,mixed> $f */
@@ -91,6 +143,14 @@ final class FichaTecnicaController
             'nivelCondicionamento' => $f['nivelCondicionamento'],
             'comentarios' => $f['comentarios'],
             'dataEmissao' => $f['dataEmissao'],
+            'status' => $f['status'],
+            'instrutor' => $f['instrutorId'] !== null ? [
+                'id' => (int) $f['instrutorId'],
+                'nome' => $f['instrutorNome'],
+                'imagem' => Url::profileImage($f['instrutorImagem']),
+            ] : null,
+            'preferidoId' => $f['preferidoId'] !== null ? (int) $f['preferidoId'] : null,
+            'preferidoNome' => $f['preferidoNome'],
         ];
     }
 }

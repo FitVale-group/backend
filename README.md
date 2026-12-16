@@ -64,7 +64,7 @@ Plano grátis:
 | `vg`, `af` | aluno | `af` tem um pedido de treino aberto (para testar o instrutor) |
 | `kr`, `ml` | instrutor | |
 | `admin` | administração | confirma pagamentos, responde o chat "FitVale", vê feedbacks |
-| `gp`, `ak` | aluno | mensalidade vencida: o login é bloqueado até o admin confirmar o pagamento |
+| `gp`, `ak` | aluno | mensalidade vencida: entram, mas o app só mostra a aba Mensalidade (com o código do dia) até o admin confirmar o pagamento |
 
 Hash de senha nova: `php scripts/hash-password.php minhasenha`.
 
@@ -72,9 +72,12 @@ Hash de senha nova: `php scripts/hash-password.php minhasenha`.
 
 ## Fotos dos exercícios
 
-O app mostra a foto do exercício quando ela existe e, senão, um ícone colorido do grupo muscular. Para colocar uma foto:
-1. Coloque o arquivo em `public/img/exercicios/` (ex.: `agachamento.png`).
-2. No banco: `UPDATE exercicios SET imagem = 'img/exercicios/agachamento.png' WHERE codExercicio = 9;`
+O app mostra a foto do exercício quando ela existe e, senão, um ícone colorido do grupo muscular.
+Basta colocar o arquivo em **`public/img/exercicios/`** com o nome do exercício (ex.: `agachamento-livre.png`). Não precisa mexer no banco nem no código. A lista com o nome exato de cada arquivo dos 38 exercícios está em `public/img/exercicios/LEIA-ME.txt` (aceita png, jpg, jpeg, webp e gif). Depois é só subir o backend de novo.
+
+## Vídeos dos exercícios
+
+Cada exercício tem um botão de vídeo. Sem link cadastrado, ele abre uma busca no YouTube pelo exercício (já funciona). Para colocar o vídeo que você escolheu, edite e rode o `database/videos.sql` (um `UPDATE` por exercício, com o link entre aspas) no banco da nuvem.
 
 ## Principais rotas
 
@@ -82,6 +85,7 @@ O app mostra a foto do exercício quando ela existe e, senão, um ícone colorid
 |---|---|---|
 | todos | `POST /api/auth/login` | login (devolve o token) |
 | todos | `GET/POST /api/me`, `POST /api/me/senha`, `POST /api/me/foto` | perfil, senha e foto |
+| todos | `GET /api/exercicios`, `GET /api/exercicios/{id}` | catálogo e detalhes (passo a passo, dicas, vídeo, foto) |
 | todos | `GET /api/modelos`, `GET /api/modelos/{id}` | treinos pré-montados |
 | todos | `GET /api/feedbacks/publicos` | comentários autorizados (nomes fictícios) para a tela inicial |
 | todos | `GET /api/chat/conversas`, `GET/POST /api/chat/conversas/{id}/mensagens` | chat (guardado no servidor) |
@@ -92,14 +96,15 @@ O app mostra a foto do exercício quando ela existe e, senão, um ícone colorid
 | instrutor | `GET /api/fichas-tecnicas`, `POST /api/fichas-tecnicas/{id}/assumir` | pedidos de treino |
 | instrutor | `GET /api/alunos`, `GET /api/alunos/{id}/treinos` | alunos e seus treinos |
 | admin | `GET /api/admin/resumo`, `GET /api/admin/alunos` | painel e lista de mensalidades |
-| admin | `POST /api/admin/pagamentos` | dá o "ok" na mensalidade (por `alunoId` ou `codigo`, ex.: FV0001) |
+| admin | `POST /api/admin/pagamentos/consultar` | mostra de quem é o código informado (`codigo`) |
+| admin | `POST /api/admin/pagamentos` | dá o "ok" na mensalidade do dono do código (`codigo`) |
 | admin | `GET /api/admin/feedbacks`, `POST /api/admin/feedbacks/{id}/visibilidade` | moderação |
 | admin | `POST /api/admin/avisos` | aviso geral para todos |
 
 ## Regras principais
 
 - O login devolve um token JWT; o app envia `Authorization: Bearer ...` e o servidor descobre o usuário pelo token.
-- **Mensalidade:** o pagamento é feito na academia (o app não mexe com dinheiro). O administrador acha o aluno (nome ou código `FV0001`) e confirma. Isso grava o pagamento e a data. Até 30 dias = pago, 31 a 60 = pendente, mais de 60 = vencido (aluno vencido não consegue entrar). Instrutores e admin nunca são bloqueados.
+- **Mensalidade:** o pagamento é feito na academia (o app não mexe com dinheiro). Cada aluno vê no app dele um **código de 6 números que muda todo dia** (aba Mensalidade). Ao pagar, ele informa o código; o administrador digita o código, confere o nome que aparece e confirma. O administrador **nunca vê** o código na lista: só o aluno. O servidor calcula o código a partir de um segredo (`APP_SECRET`) e da data, então ele não fica gravado no banco e dois alunos nunca têm o mesmo código no mesmo dia. A confirmação grava o pagamento e a data. Até 30 dias = pago, 31 a 60 = pendente, mais de 60 = vencido. Aluno vencido entra no app, mas só enxerga a aba Mensalidade e o Perfil até o pagamento ser confirmado. Instrutores e admin nunca são bloqueados.
 - **Pedido de treino:** o aluno responde a ficha (pode preferir um instrutor) -> `aberta`. Um instrutor assume -> `em_atendimento` (o chat com o aluno abre sozinho). Ao emitir um treino para o aluno -> `atendida`.
 - **Edição de treinos:** qualquer instrutor edita qualquer treino. O aluno edita e exclui os treinos que montou; nos treinos de instrutor ele só muda o nome.
 - **Chat:** aluno x instrutor e instrutor x instrutor. Cada usuário também tem o canal "FitVale" com a administração (reclamações, dúvidas e avisos gerais).
@@ -108,7 +113,7 @@ O app mostra a foto do exercício quando ela existe e, senão, um ícone colorid
 
 ## Teste
 
-`tests/setup_sqlite.php` cria um banco de teste descartável e `tests/smoke.php` roda 99 verificações contra o servidor local:
+`tests/setup_sqlite.php` cria um banco de teste descartável e `tests/smoke.php` roda 108 verificações contra o servidor local:
 
 ```
 php tests/setup_sqlite.php /tmp/teste.sqlite

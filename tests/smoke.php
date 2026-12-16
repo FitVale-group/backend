@@ -61,11 +61,10 @@ check('sem token = 401', http('GET', "$base/api/me")['status'] === 401);
 
 echo "== Login\n";
 check('senha errada = 401', login($base, 'vg', 'errada')['status'] === 401);
-check('aluno com mensalidade vencida = 403', login($base, 'gp')['status'] === 403);
 $r = login($base, 'vg');
 check('login aluno ok', $r['status'] === 200 && !empty($r['json']['data']['token']), $r['raw']);
 check('resposta não vaza senha', !str_contains($r['raw'], '$2y$'));
-check('usuário tem código FV0001', ($r['json']['data']['usuario']['codigo'] ?? '') === 'FV0001', $r['raw']);
+check('usuário não carrega o código de pagamento', !array_key_exists('codigo', $r['json']['data']['usuario']), $r['raw']);
 $aluno = $r['json']['data']['token'];
 $r = login($base, 'kr');
 check('login instrutor ok', $r['json']['data']['usuario']['tipo'] === 'instrutor');
@@ -96,6 +95,15 @@ check('troca a foto do perfil', $r['status'] === 200 && str_contains($r['json'][
 check('instrutores (2)', count(http('GET', "$base/api/instrutores", $aluno)['json']['data'] ?? []) === 2);
 $r = http('GET', "$base/api/exercicios", $aluno);
 check('exercícios com unidade e descrição', ($r['json']['data'][0]['unidade'] ?? '') !== '' && array_key_exists('descricao', $r['json']['data'][0]), $r['raw']);
+
+echo "== Detalhe do exercício\n";
+$r = http('GET', "$base/api/exercicios/1", $aluno);
+check('detalhe: passos, dica, avançado e nível', $r['status'] === 200 && count($r['json']['data']['passos']) === 3 && $r['json']['data']['dica'] === 'Comece leve.' && $r['json']['data']['nivel'] === 'intermediario' && !empty($r['json']['data']['avancado']), $r['raw']);
+check('detalhe: sem vídeo próprio abre busca no YouTube', str_contains($r['json']['data']['videoUrl'], 'youtube.com/results') && $r['json']['data']['videoProprio'] === false, $r['raw']);
+check('foto achada pelo nome do arquivo (supino-reto-com-barra.png)', str_ends_with((string) $r['json']['data']['imagemUrl'], 'img/exercicios/supino-reto-com-barra.png'), $r['raw']);
+$r = http('GET', "$base/api/exercicios/2", $aluno);
+check('exercício sem arquivo de foto fica sem imagem', $r['status'] === 200 && $r['json']['data']['imagemUrl'] === null, $r['raw']);
+check('exercício inexistente = 404', http('GET', "$base/api/exercicios/999", $aluno)['status'] === 404);
 
 echo "== Treinos pré-montados (modelos)\n";
 $r = http('GET', "$base/api/modelos", $aluno);
@@ -172,22 +180,31 @@ check('instrutor abre ficha do aluno', (http('GET', "$base/api/fichas-tecnicas/a
 
 echo "== Pagamentos (administração)\n";
 $r = http('GET', "$base/api/pagamentos/status", $aluno);
-check('aluno: pago, código, próximo vencimento e histórico', $r['json']['data']['status'] === 'pago' && $r['json']['data']['codigo'] === 'FV0001' && $r['json']['data']['proximoVencimento'] === date('Y-m-d', strtotime('+25 days')), $r['raw']);
+check('aluno: pago, código, próximo vencimento e histórico', $r['json']['data']['status'] === 'pago' && preg_match('/^\d{6}$/', $r['json']['data']['codigo']) === 1 && $r['json']['data']['proximoVencimento'] === date('Y-m-d', strtotime('+25 days')), $r['raw']);
 check('instrutor não vê pagamento (403)', http('GET', "$base/api/pagamentos/status", $instrutor)['status'] === 403);
 check('aluno não acessa o admin (403)', http('GET', "$base/api/admin/resumo", $aluno)['status'] === 403);
 $r = http('GET', "$base/api/admin/resumo", $admin);
 check('resumo do admin', $r['status'] === 200 && $r['json']['data']['alunos'] === 3 && $r['json']['data']['pagamentos']['vencido'] === 1 && $r['json']['data']['pagamentos']['pendente'] === 1, $r['raw']);
 $r = http('GET', "$base/api/admin/alunos?status=vencido", $admin);
 check('filtro de vencidos', count($r['json']['data']) === 1 && $r['json']['data'][0]['nome'] === 'Geovanna', $r['raw']);
-$r = http('GET', "$base/api/admin/alunos?busca=FV0010", $admin);
-check('busca pelo código FV0010', count($r['json']['data']) === 1 && $r['json']['data'][0]['id'] === 10, $r['raw']);
-$r = http('POST', "$base/api/admin/pagamentos", $admin, ['codigo' => 'fv0009']);
+check('admin não recebe o código dos alunos', !str_contains($r['raw'], 'codigo'), $r['raw']);
+$r = login($base, 'gp');
+check('aluno vencido consegue entrar (para ver o código e pagar)', $r['status'] === 200 && $r['json']['data']['usuario']['statusPagamento'] === 'vencido', $r['raw']);
+$tokenGp = $r['json']['data']['token'];
+$codigoGp = http('GET', "$base/api/pagamentos/status", $tokenGp)['json']['data']['codigo'];
+$codigoVg = http('GET', "$base/api/pagamentos/status", $aluno)['json']['data']['codigo'];
+check('cada aluno tem um código diferente', $codigoGp !== $codigoVg);
+check('o código do mesmo aluno é estável no dia', http('GET', "$base/api/pagamentos/status", $tokenGp)['json']['data']['codigo'] === $codigoGp);
+check('código inválido = 404', http('POST', "$base/api/admin/pagamentos", $admin, ['codigo' => '000000'])['status'] === 404);
+check('código com tamanho errado = 404', http('POST', "$base/api/admin/pagamentos", $admin, ['codigo' => '12'])['status'] === 404);
+check('aluno não consulta código (403)', http('POST', "$base/api/admin/pagamentos/consultar", $aluno, ['codigo' => $codigoGp])['status'] === 403);
+$r = http('POST', "$base/api/admin/pagamentos/consultar", $admin, ['codigo' => substr($codigoGp, 0, 3) . ' ' . substr($codigoGp, 3)]);
+check('admin consulta o código e vê só o nome do aluno', $r['status'] === 200 && $r['json']['data']['nome'] === 'Geovanna' && $r['json']['data']['statusPagamento'] === 'vencido', $r['raw']);
+$r = http('POST', "$base/api/admin/pagamentos", $admin, ['codigo' => $codigoGp]);
 check('admin confirma pagamento pelo código', $r['status'] === 201 && $r['json']['data']['statusPagamento'] === 'pago' && $r['json']['data']['diasDesdePagamento'] === 0, $r['raw']);
-check('confirmar de novo no mesmo dia = 409', http('POST', "$base/api/admin/pagamentos", $admin, ['alunoId' => 9])['status'] === 409);
-check('aluno que estava vencido agora entra', login($base, 'gp')['status'] === 200);
-check('código inexistente = 404', http('POST', "$base/api/admin/pagamentos", $admin, ['codigo' => 'FV0777'])['status'] === 404);
-check('histórico do aluno tem o mês pago', (http('GET', "$base/api/pagamentos/status", login($base, 'gp')['json']['data']['token'])['json']['data']['historico'][0]['referencia'] ?? '') === date('Y-m'));
-check('aluno não confirma pagamento (403)', http('POST', "$base/api/admin/pagamentos", $aluno, ['alunoId' => 1])['status'] === 403);
+check('confirmar de novo no mesmo dia = 409', http('POST', "$base/api/admin/pagamentos", $admin, ['codigo' => $codigoGp])['status'] === 409);
+check('histórico do aluno tem o mês pago', (http('GET', "$base/api/pagamentos/status", $tokenGp)['json']['data']['historico'][0]['referencia'] ?? '') === date('Y-m'));
+check('aluno não confirma pagamento (403)', http('POST', "$base/api/admin/pagamentos", $aluno, ['codigo' => $codigoVg])['status'] === 403);
 
 echo "== Feedback\n";
 $r = http('GET', "$base/api/feedbacks/publicos", $aluno);

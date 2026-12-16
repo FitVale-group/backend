@@ -19,9 +19,18 @@ final class ExercicioRepository
     /** @return list<array<string,mixed>> */
     public function listar(): array
     {
-        $stmt = $this->db->prepare('SELECT codExercicio, nome, grupoMuscular, equipamento, unidade, imagem, descricao FROM exercicios ORDER BY grupoMuscular, nome');
+        $stmt = $this->db->prepare('SELECT codExercicio, nome, grupoMuscular, equipamento, unidade, imagem, descricao, nivel FROM exercicios ORDER BY grupoMuscular, nome');
         $stmt->execute();
         return $stmt->fetchAll();
+    }
+
+    /** @return array<string,mixed>|null exercício completo (com passo a passo, dicas e vídeo) */
+    public function buscar(int $id): ?array
+    {
+        $stmt = $this->db->prepare('SELECT * FROM exercicios WHERE codExercicio = ?');
+        $stmt->execute([$id]);
+        $row = $stmt->fetch();
+        return $row ?: null;
     }
 
     /**

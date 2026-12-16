@@ -36,6 +36,7 @@ return static function (Router $r): void {
     $r->post('/api/me/foto', [UsuarioController::class, 'foto']);
     $r->get('/api/instrutores', [UsuarioController::class, 'instrutores']);
     $r->get('/api/exercicios', [ExercicioController::class, 'index']);
+    $r->get('/api/exercicios/{id}', [ExercicioController::class, 'show']);
     $r->get('/api/modelos', [ModeloController::class, 'index']);
     $r->get('/api/modelos/{id}', [ModeloController::class, 'show']);
     $r->get('/api/feedbacks/publicos', [FeedbackController::class, 'publicos']);
@@ -72,6 +73,7 @@ return static function (Router $r): void {
     // ---- Só administração
     $r->get('/api/admin/resumo', [AdminController::class, 'resumo'], 'admin');
     $r->get('/api/admin/alunos', [AdminController::class, 'alunos'], 'admin');
+    $r->post('/api/admin/pagamentos/consultar', [AdminController::class, 'consultarCodigo'], 'admin');
     $r->post('/api/admin/pagamentos', [AdminController::class, 'confirmarPagamento'], 'admin');
     $r->get('/api/admin/feedbacks', [AdminController::class, 'feedbacks'], 'admin');
     $r->post('/api/admin/feedbacks/{id}/visibilidade', [AdminController::class, 'visibilidadeFeedback'], 'admin');

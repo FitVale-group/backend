@@ -20,7 +20,6 @@ final class UsuarioPresenter
             'telefone' => $row['telefone'] ?? null,
             'endereco' => $row['endereco'] ?? null,
             'statusPagamento' => $row['tipoUsuario'] === 'aluno' ? ($row['statusPagamento'] ?? null) : null,
-            'codigo' => $row['tipoUsuario'] === 'aluno' ? PagamentoService::codigo((int) $row['codAluno']) : null,
         ];
     }
 }

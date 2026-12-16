@@ -39,9 +39,8 @@ final class AuthController
 
         $aluno = (new PagamentoService($this->alunos))->sincronizar($aluno);
 
-        if ($aluno['tipoUsuario'] === 'aluno' && $aluno['statusPagamento'] === 'vencido') {
-            throw HttpException::forbidden('Sua mensalidade está vencida. Procure a recepção da academia para regularizar o acesso.');
-        }
+        // Aluno com mensalidade vencida entra normalmente: o app mostra só a aba Mensalidade,
+        // com o código do dia para ele informar na recepção ao pagar.
 
         return Response::ok([
             'token' => Auth::issueToken((int) $aluno['codAluno'], (string) $aluno['tipoUsuario']),

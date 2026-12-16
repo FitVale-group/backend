@@ -1,0 +1,48 @@
+FOTOS DOS EXERCICIOS
+===================
+
+Jogue aqui a foto de cada exercicio com o NOME EXATO da lista abaixo (a extensao pode ser png, jpg, jpeg, webp ou gif).
+Nao precisa mexer no banco nem no codigo: depois de subir o backend de novo, o app passa a mostrar a foto.
+Exercicio sem arquivo aqui continua com o icone colorido do grupo muscular.
+Dica: imagem quadrada (ex.: 600x600) e leve (ate 300 KB) carrega mais rapido.
+
+Arquivo esperado                              Exercicio
+------------------------------------------------------------------------------
+supino-reto-com-barra.png                     Supino Reto com Barra (Peito)
+puxada-alta.png                               Puxada Alta (Costas)
+remada-curvada.png                            Remada Curvada (Costas)
+rosca-direta-com-barra.png                    Rosca Direta com Barra (Bíceps)
+rosca-direta-com-halteres.png                 Rosca Direta com Halteres (Bíceps)
+supino-inclinado-com-halteres.png             Supino Inclinado com Halteres (Peito)
+crucifixo-com-halteres.png                    Crucifixo com Halteres (Peito)
+barra-fixa.png                                Barra Fixa (Costas)
+agachamento-livre.png                         Agachamento Livre (Pernas)
+leg-press-45.png                              Leg Press 45° (Pernas)
+cadeira-extensora.png                         Cadeira Extensora (Pernas)
+mesa-flexora.png                              Mesa Flexora (Pernas)
+elevacao-pelvica.png                          Elevação Pélvica (Glúteos)
+desenvolvimento-com-halteres.png              Desenvolvimento com Halteres (Ombros)
+elevacao-lateral.png                          Elevação Lateral (Ombros)
+triceps-pulley.png                            Tríceps Pulley (Tríceps)
+triceps-testa.png                             Tríceps Testa (Tríceps)
+abdominal-supra.png                           Abdominal Supra (Abdômen)
+prancha-isometrica.png                        Prancha Isométrica (Abdômen)
+panturrilha-em-pe.png                         Panturrilha em Pé (Pernas)
+flexao-de-braco.png                           Flexão de Braço (Peito)
+crossover-na-polia.png                        Crossover na Polia (Peito)
+remada-baixa-na-polia.png                     Remada Baixa na Polia (Costas)
+remada-unilateral-serrote.png                 Remada Unilateral (Serrote) (Costas)
+rosca-martelo.png                             Rosca Martelo (Bíceps)
+triceps-mergulho-no-banco.png                 Tríceps Mergulho no Banco (Tríceps)
+elevacao-frontal.png                          Elevação Frontal (Ombros)
+encolhimento-de-ombros.png                    Encolhimento de Ombros (Ombros)
+afundo-passada.png                            Afundo (Passada) (Pernas)
+stiff.png                                     Stiff (Pernas)
+gluteo-na-polia-coice.png                     Glúteo na Polia (Coice) (Glúteos)
+elevacao-de-pernas.png                        Elevação de Pernas (Abdômen)
+esteira-caminhada-ou-corrida.png              Esteira (caminhada ou corrida) (Cardio)
+bicicleta-ergometrica.png                     Bicicleta Ergométrica (Cardio)
+remo-ergometrico.png                          Remo Ergométrico (Cardio)
+burpee.png                                    Burpee (Corpo todo)
+agachamento-com-salto.png                     Agachamento com Salto (Pernas)
+abdominal-bicicleta.png                       Abdominal Bicicleta (Abdômen)

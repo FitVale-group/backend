@@ -51,7 +51,7 @@ final class TreinoRepository
         $marks = implode(',', array_fill(0, count($ids), '?'));
         $stmt = $this->db->prepare(
             "SELECT et.id, et.treinoId, et.codExercicio, et.nome, et.series, et.repeticoes, et.carga, et.descansoSeg,
-                    e.grupoMuscular, e.imagem, e.unidade, e.equipamento, e.descricao
+                    e.grupoMuscular, e.imagem, e.unidade, e.equipamento, e.descricao, e.nivel
                FROM exercicio_treino et JOIN exercicios e ON e.codExercicio = et.codExercicio
               WHERE et.treinoId IN ($marks) ORDER BY et.ordem, et.id"
         );

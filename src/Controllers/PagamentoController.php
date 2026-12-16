@@ -27,7 +27,9 @@ final class PagamentoController
 
         return Response::ok([
             'status' => $aluno['statusPagamento'],
-            'codigo' => PagamentoService::codigo((int) $aluno['codAluno']),
+            // Só o aluno vê o código (muda todo dia). Ele informa na recepção ao pagar.
+            'codigo' => PagamentoService::codigoDoDia((int) $aluno['codAluno']),
+            'codigoData' => date('Y-m-d'),
             'pagamentoData' => $data,
             'proximoVencimento' => PagamentoService::proximoVencimento($data),
             'diasDesdePagamento' => $data !== null ? PagamentoService::diasDesde($data) : null,

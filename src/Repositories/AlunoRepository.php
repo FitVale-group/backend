@@ -53,8 +53,8 @@ final class AlunoRepository
                   FROM aluno a WHERE a.tipoUsuario = 'aluno'";
         $args = [];
         if ($busca !== null && $busca !== '') {
-            $sql .= ' AND (a.nome LIKE ? OR a.email LIKE ? OR a.codAluno = ?)';
-            $args = ['%' . $busca . '%', '%' . $busca . '%', \FitVale\Services\PagamentoService::idDoCodigo($busca) ?? 0];
+            $sql .= ' AND (a.nome LIKE ? OR a.email LIKE ?)';
+            $args = ['%' . $busca . '%', '%' . $busca . '%'];
         }
         $stmt = $this->db->prepare($sql . ' ORDER BY a.nome');
         $stmt->execute($args);

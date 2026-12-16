@@ -40,7 +40,7 @@ final class ModeloRepository
         }
         $stmt = $this->db->prepare(
             'SELECT i.dia, i.diaNome, i.grupoMuscular AS diaGrupo, i.codExercicio, i.series, i.repeticoes, i.descansoSeg, i.ordem,
-                    e.nome, e.grupoMuscular, e.imagem, e.unidade, e.equipamento, e.descricao
+                    e.nome, e.grupoMuscular, e.imagem, e.unidade, e.equipamento, e.descricao, e.nivel
                FROM treino_modelo_item i JOIN exercicios e ON e.codExercicio = i.codExercicio
               WHERE i.modeloId = ? ORDER BY i.ordem'
         );

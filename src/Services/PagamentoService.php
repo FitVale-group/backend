@@ -35,16 +35,54 @@ final class PagamentoService
         };
     }
 
-    /** Código curto do aluno, usado na recepção para localizar a conta (ex.: FV0001). */
-    public static function codigo(int $alunoId): string
+    private const MOD = 1000000;
+
+    /**
+     * Código de pagamento do dia: 6 dígitos que mudam todos os dias e só aparecem no app do aluno.
+     * É uma troca reversível (id * K + D) mod 1.000.000, com K e D derivados de um segredo do servidor
+     * e da data. Como K é coprimo de 1.000.000, dois alunos nunca recebem o mesmo código no mesmo dia,
+     * e o servidor consegue descobrir de quem é o código sem guardá-lo no banco.
+     */
+    public static function codigoDoDia(int $alunoId, ?string $data = null): string
     {
-        return 'FV' . str_pad((string) $alunoId, 4, '0', STR_PAD_LEFT);
+        [$k, $d] = self::chaves($data ?? date('Y-m-d'));
+        return str_pad((string) (($alunoId * $k + $d) % self::MOD), 6, '0', STR_PAD_LEFT);
     }
 
-    /** Extrai o id de um código "FV0001" (ou número puro). */
-    public static function idDoCodigo(string $codigo): ?int
+    /** Descobre o aluno dono de um código de hoje (null se o código não for válido). */
+    public static function idDoCodigoDeHoje(string $codigo): ?int
     {
-        return preg_match('/^(?:FV)?0*(\d+)$/i', trim($codigo), $m) ? (int) $m[1] : null;
+        $limpo = preg_replace('/\D+/', '', $codigo) ?? '';
+        if (strlen($limpo) !== 6) {
+            return null;
+        }
+        [$k, $d] = self::chaves(date('Y-m-d'));
+        $id = (((int) $limpo - $d) % self::MOD + self::MOD) % self::MOD * self::inverso($k) % self::MOD;
+        return $id > 0 ? $id : null;
+    }
+
+    /** @return array{0:int,1:int} multiplicador (coprimo de 10^6) e deslocamento do dia */
+    private static function chaves(string $data): array
+    {
+        $segredo = (string) (\FitVale\Core\Env::get('APP_SECRET') ?? 'fitvale');
+        $k = (hexdec(substr(hash_hmac('sha256', "k|$data", $segredo), 0, 8)) % 400000) * 2 + 100001;
+        while ($k % 5 === 0) {
+            $k += 2; // ímpar e não múltiplo de 5 = coprimo de 1.000.000
+        }
+        $d = hexdec(substr(hash_hmac('sha256', "d|$data", $segredo), 0, 8)) % self::MOD;
+        return [$k, $d];
+    }
+
+    /** Inverso modular de $k em relação a 1.000.000 (algoritmo de Euclides estendido). */
+    private static function inverso(int $k): int
+    {
+        [$a, $b, $x0, $x1] = [$k, self::MOD, 1, 0];
+        while ($b !== 0) {
+            $q = intdiv($a, $b);
+            [$a, $b] = [$b, $a - $q * $b];
+            [$x0, $x1] = [$x1, $x0 - $q * $x1];
+        }
+        return (($x0 % self::MOD) + self::MOD) % self::MOD;
     }
 
     /** Data em que a mensalidade seguinte vence (30 dias após o último pagamento). */

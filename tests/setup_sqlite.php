@@ -19,7 +19,8 @@ CREATE TABLE aluno (codAluno INTEGER PRIMARY KEY AUTOINCREMENT, nome TEXT NOT NU
   email TEXT NOT NULL UNIQUE, senha TEXT NOT NULL, tipoUsuario TEXT NOT NULL DEFAULT 'aluno', imagem TEXT,
   statusPagamento TEXT NOT NULL DEFAULT 'pendente', pagamentoData TEXT);
 CREATE TABLE exercicios (codExercicio INTEGER PRIMARY KEY AUTOINCREMENT, nome TEXT NOT NULL, grupoMuscular TEXT, equipamento TEXT,
-  unidade TEXT NOT NULL DEFAULT 'reps', imagem TEXT, descricao TEXT);
+  unidade TEXT NOT NULL DEFAULT 'reps', imagem TEXT, descricao TEXT,
+  nivel TEXT NOT NULL DEFAULT 'iniciante', passos TEXT, dica TEXT, erros TEXT, avancado TEXT, videoUrl TEXT);
 CREATE TABLE imagem_upload (id INTEGER PRIMARY KEY AUTOINCREMENT, mime TEXT NOT NULL, tamanho INTEGER NOT NULL, dados BLOB NOT NULL, criadoEm TEXT DEFAULT CURRENT_TIMESTAMP);
 CREATE TABLE treino (id INTEGER PRIMARY KEY AUTOINCREMENT, nomeTreino TEXT NOT NULL, grupoMuscular TEXT, observacoes TEXT,
   codAluno INTEGER NOT NULL REFERENCES aluno(codAluno) ON DELETE CASCADE, codInstrutor INTEGER REFERENCES aluno(codAluno) ON DELETE SET NULL,
@@ -68,6 +69,7 @@ $db->exec("INSERT INTO exercicios (codExercicio,nome,grupoMuscular,equipamento,u
   (3,'Remada Curvada','Costas','Barra','reps','Tronco inclinado...'),
   (4,'Agachamento Livre','Pernas','Barra','reps','Pés na largura dos ombros...'),
   (5,'Prancha Isométrica','Abdômen','Peso do corpo','seg','Apoie antebraços...')");
+$db->exec("UPDATE exercicios SET nivel='intermediario', passos='Deite no banco.|Desça a barra.|Empurre.', dica='Comece leve.', erros='Quicar a barra.', avancado='Pausa de 1s.' WHERE codExercicio=1");
 $db->exec("INSERT INTO treino (id,nomeTreino,grupoMuscular,codAluno,codInstrutor,ultimoEditorId) VALUES (1,'A','Costas',1,2,2)");
 $db->exec("INSERT INTO exercicio_treino (treinoId,codExercicio,nome,series,repeticoes,carga,ordem) VALUES (1,1,'Supino Reto com Barra',4,10,30,1),(1,2,'Puxada Alta',4,12,40,2)");
 $db->exec("INSERT INTO treino_modelo (id,nome,nivel,objetivo,descricao,diasSemana,duracaoMin,kcal) VALUES

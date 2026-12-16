@@ -52,18 +52,31 @@ final class AdminController
         return Response::ok($lista);
     }
 
-    /** POST /api/admin/pagamentos { alunoId } ou { codigo } — dá o "ok" na mensalidade do aluno */
+    /** Acha o aluno dono do código de pagamento de hoje (o admin nunca vê o código, só digita o que o aluno informa). */
+    private function alunoDoCodigo(Request $request): array
+    {
+        $codigo = (string) $request->input('codigo', '');
+        $id = PagamentoService::idDoCodigoDeHoje($codigo) ?? 0;
+        $aluno = $id > 0 ? (new AlunoRepository())->buscarPorId($id) : null;
+        if ($aluno === null || $aluno['tipoUsuario'] !== 'aluno') {
+            throw HttpException::notFound('Código inválido ou de outro dia. Peça para o aluno abrir a aba Mensalidade e informar o código atual.');
+        }
+        return $aluno;
+    }
+
+    /** POST /api/admin/pagamentos/consultar { codigo } — mostra de quem é o código, antes de confirmar */
+    public function consultarCodigo(Request $request, array $params): Response
+    {
+        $aluno = (new PagamentoService(new AlunoRepository()))->sincronizar($this->alunoDoCodigo($request));
+        return Response::ok($this->apresentar($aluno));
+    }
+
+    /** POST /api/admin/pagamentos { codigo } — dá o "ok" na mensalidade do aluno dono do código */
     public function confirmarPagamento(Request $request, array $params): Response
     {
         $alunos = new AlunoRepository();
-        $id = (int) $request->input('alunoId', 0);
-        if ($id <= 0 && $request->input('codigo') !== null) {
-            $id = PagamentoService::idDoCodigo((string) $request->input('codigo')) ?? 0;
-        }
-        $aluno = $id > 0 ? $alunos->buscarPorId($id) : null;
-        if ($aluno === null || $aluno['tipoUsuario'] !== 'aluno') {
-            throw HttpException::notFound('Aluno não encontrado. Confira o código.');
-        }
+        $aluno = $this->alunoDoCodigo($request);
+        $id = (int) $aluno['codAluno'];
 
         $hoje = date('Y-m-d');
         if (($aluno['pagamentoData'] ?? null) === $hoje) {
@@ -145,7 +158,6 @@ final class AdminController
             'nome' => $a['nome'],
             'email' => $a['email'],
             'imagem' => Url::profileImage($a['imagem']),
-            'codigo' => PagamentoService::codigo((int) $a['codAluno']),
             'statusPagamento' => PagamentoService::calcularStatus($data, (string) $a['statusPagamento']),
             'pagamentoData' => $data,
             'proximoVencimento' => PagamentoService::proximoVencimento($data),

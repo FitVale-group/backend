@@ -1,0 +1,81 @@
+-- Videos dos exercicios
+-- Troque os links pelos videos que voce escolher (YouTube, etc.) e rode este arquivo no banco.
+-- Exercicio sem link aqui (NULL): o botao do app abre uma busca no YouTube.
+-- Exemplo:  UPDATE exercicios SET videoUrl = 'https://www.youtube.com/watch?v=XXXXXXXXXXX' WHERE codExercicio = 1;
+
+-- Supino Reto com Barra
+-- UPDATE exercicios SET videoUrl = 'COLE_O_LINK_AQUI' WHERE codExercicio = 1;
+-- Puxada Alta
+-- UPDATE exercicios SET videoUrl = 'COLE_O_LINK_AQUI' WHERE codExercicio = 2;
+-- Remada Curvada
+-- UPDATE exercicios SET videoUrl = 'COLE_O_LINK_AQUI' WHERE codExercicio = 3;
+-- Rosca Direta com Barra
+-- UPDATE exercicios SET videoUrl = 'COLE_O_LINK_AQUI' WHERE codExercicio = 4;
+-- Rosca Direta com Halteres
+-- UPDATE exercicios SET videoUrl = 'COLE_O_LINK_AQUI' WHERE codExercicio = 5;
+-- Supino Inclinado com Halteres
+-- UPDATE exercicios SET videoUrl = 'COLE_O_LINK_AQUI' WHERE codExercicio = 6;
+-- Crucifixo com Halteres
+-- UPDATE exercicios SET videoUrl = 'COLE_O_LINK_AQUI' WHERE codExercicio = 7;
+-- Barra Fixa
+-- UPDATE exercicios SET videoUrl = 'COLE_O_LINK_AQUI' WHERE codExercicio = 8;
+-- Agachamento Livre
+-- UPDATE exercicios SET videoUrl = 'COLE_O_LINK_AQUI' WHERE codExercicio = 9;
+-- Leg Press 45°
+-- UPDATE exercicios SET videoUrl = 'COLE_O_LINK_AQUI' WHERE codExercicio = 10;
+-- Cadeira Extensora
+-- UPDATE exercicios SET videoUrl = 'COLE_O_LINK_AQUI' WHERE codExercicio = 11;
+-- Mesa Flexora
+-- UPDATE exercicios SET videoUrl = 'COLE_O_LINK_AQUI' WHERE codExercicio = 12;
+-- Elevação Pélvica
+-- UPDATE exercicios SET videoUrl = 'COLE_O_LINK_AQUI' WHERE codExercicio = 13;
+-- Desenvolvimento com Halteres
+-- UPDATE exercicios SET videoUrl = 'COLE_O_LINK_AQUI' WHERE codExercicio = 14;
+-- Elevação Lateral
+-- UPDATE exercicios SET videoUrl = 'COLE_O_LINK_AQUI' WHERE codExercicio = 15;
+-- Tríceps Pulley
+-- UPDATE exercicios SET videoUrl = 'COLE_O_LINK_AQUI' WHERE codExercicio = 16;
+-- Tríceps Testa
+-- UPDATE exercicios SET videoUrl = 'COLE_O_LINK_AQUI' WHERE codExercicio = 17;
+-- Abdominal Supra
+-- UPDATE exercicios SET videoUrl = 'COLE_O_LINK_AQUI' WHERE codExercicio = 18;
+-- Prancha Isométrica
+-- UPDATE exercicios SET videoUrl = 'COLE_O_LINK_AQUI' WHERE codExercicio = 19;
+-- Panturrilha em Pé
+-- UPDATE exercicios SET videoUrl = 'COLE_O_LINK_AQUI' WHERE codExercicio = 20;
+-- Flexão de Braço
+-- UPDATE exercicios SET videoUrl = 'COLE_O_LINK_AQUI' WHERE codExercicio = 21;
+-- Crossover na Polia
+-- UPDATE exercicios SET videoUrl = 'COLE_O_LINK_AQUI' WHERE codExercicio = 22;
+-- Remada Baixa na Polia
+-- UPDATE exercicios SET videoUrl = 'COLE_O_LINK_AQUI' WHERE codExercicio = 23;
+-- Remada Unilateral (Serrote)
+-- UPDATE exercicios SET videoUrl = 'COLE_O_LINK_AQUI' WHERE codExercicio = 24;
+-- Rosca Martelo
+-- UPDATE exercicios SET videoUrl = 'COLE_O_LINK_AQUI' WHERE codExercicio = 25;
+-- Tríceps Mergulho no Banco
+-- UPDATE exercicios SET videoUrl = 'COLE_O_LINK_AQUI' WHERE codExercicio = 26;
+-- Elevação Frontal
+-- UPDATE exercicios SET videoUrl = 'COLE_O_LINK_AQUI' WHERE codExercicio = 27;
+-- Encolhimento de Ombros
+-- UPDATE exercicios SET videoUrl = 'COLE_O_LINK_AQUI' WHERE codExercicio = 28;
+-- Afundo (Passada)
+-- UPDATE exercicios SET videoUrl = 'COLE_O_LINK_AQUI' WHERE codExercicio = 29;
+-- Stiff
+-- UPDATE exercicios SET videoUrl = 'COLE_O_LINK_AQUI' WHERE codExercicio = 30;
+-- Glúteo na Polia (Coice)
+-- UPDATE exercicios SET videoUrl = 'COLE_O_LINK_AQUI' WHERE codExercicio = 31;
+-- Elevação de Pernas
+-- UPDATE exercicios SET videoUrl = 'COLE_O_LINK_AQUI' WHERE codExercicio = 32;
+-- Esteira (caminhada ou corrida)
+-- UPDATE exercicios SET videoUrl = 'COLE_O_LINK_AQUI' WHERE codExercicio = 33;
+-- Bicicleta Ergométrica
+-- UPDATE exercicios SET videoUrl = 'COLE_O_LINK_AQUI' WHERE codExercicio = 34;
+-- Remo Ergométrico
+-- UPDATE exercicios SET videoUrl = 'COLE_O_LINK_AQUI' WHERE codExercicio = 35;
+-- Burpee
+-- UPDATE exercicios SET videoUrl = 'COLE_O_LINK_AQUI' WHERE codExercicio = 36;
+-- Agachamento com Salto
+-- UPDATE exercicios SET videoUrl = 'COLE_O_LINK_AQUI' WHERE codExercicio = 37;
+-- Abdominal Bicicleta
+-- UPDATE exercicios SET videoUrl = 'COLE_O_LINK_AQUI' WHERE codExercicio = 38;
